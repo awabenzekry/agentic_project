@@ -1,8 +1,6 @@
-# 🤖 LLM Benchmark Studio
+# 🤖 Prompt Engineering For Multi-Agent Systems — TP1
 
-> **Plateforme comparative unifiée pour l'évaluation multi-plateforme de grands modèles de langage avec capacités multimodales et analyse sémantique avancée**
-
-<div align="center">
+> **Exploration des techniques de Prompt Engineering appliquées à l'interaction avec des LLMs et à l'analyse de sentiments sur des avis Amazon**
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-0.1+-1C3C3C?style=for-the-badge&logo=chainlink&logoColor=white)
@@ -10,433 +8,243 @@
 ![Groq](https://img.shields.io/badge/Groq-Ultra--Fast-F55036?style=for-the-badge)
 ![Ollama](https://img.shields.io/badge/Ollama-Local-333333?style=for-the-badge)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)
-
-</div>
 
 ---
 
-## 🎯 Vue d'ensemble
+## 🎯 Objectifs du TP
 
-**LLM Benchmark Studio** est une architecture modulaire permettant d'interagir de manière uniforme avec trois écosystèmes majeurs de LLMs : **OpenAI (cloud)**, **Ollama (local)** et **Groq (ultra-rapide)**. Le projet implémente le **pattern Bridge** via LangChain pour abstraire les différences d'API et propose une suite complète d'outils d'analyse et de comparaison.
+Ce TP explore l'utilisation de Python pour interagir avec plusieurs LLMs (OpenAI, Ollama, Groq) et applique les techniques de Prompt Engineering sur un cas concret d'analyse de sentiments.
+
+Les compétences couvertes :
+
+- Interaction avec des LLMs via LangChain et API HTTP
+- Tokenisation avec `tiktoken`
+- Prompting : Zero-Shot, Few-Shot, Chain-of-Thought
+- Capacités multimodales : génération et description d'images
+- **Use Case Application** : Analyse de sentiments sur avis Amazon
+
+---
+
+## 📁 Structure du Projet
 
 ```
-┌─────────────┐     ┌──────────────┐     ┌─────────────────┐
-│   Prompt    │────▶│  Tokenizer   │────▶│   LLM Bridge    │
-│ Utilisateur │     │  (tiktoken)  │     │  (LangChain)    │
-└─────────────┘     └──────────────┘     └────────┬────────┘
-                                                   │
-                    ┌──────────────────────────────┼──────────────────────────────┐
-                    ▼                              ▼                              ▼
-            ┌───────────────┐              ┌──────────────┐              ┌─────────────┐
-            │  OpenAI Cloud │              │ Ollama Local │              │  Groq Ultra │
-            │   (GPT-4o)    │              │  (Llama 3.2) │              │  (120B)     │
-            └───────┬───────┘              └──────┬───────┘              └──────┬──────┘
-                    └──────────────────────────────┼──────────────────────────────┘
-                                                   ▼
-                                         ┌──────────────────┐
-                                         │  Post-processing │
-                                         │ • JSON parsing   │
-                                         │ • Image decode   │
-                                         │ • Visualisation  │
-                                         └──────────────────┘
-```
-
----
-
-## ✨ Fonctionnalités principales
-
-<table>
-<tr>
-<td width="50%">
-
-### 🔤 Tokenisation avancée
-- Visualisation segment par segment avec `tiktoken`
-- Support tokenizer `o200k_base` pour GPT-4o
-- Compteur précis multi-modèles
-
-### 🔄 Benchmark multi-plateforme
-- Requêtes parallèles sur 3 écosystèmes LLM
-- Comparaison latence / coût / qualité
-- Interface LangChain unifiée
-
-</td>
-<td width="50%">
-
-### 🖼️ Capacités multimodales
-- Vision IA : analyse d'images encodées en base64
-- Génération d'images haute qualité via tool binding
-- Interface texte/image unifiée
-
-### 📊 Analyse de sentiments aspectuels
-- Extraction multi-aspects (screen, keyboard, pad…)
-- Classification polarité via prompt engineering
-- Sortie structurée JSON prête à l'emploi
-
-</td>
-</tr>
-</table>
-
----
-
-## 🧠 Modèles supportés
-
-| Plateforme | Modèle | Avantage clé | Multimodal |
-|---|---|---|---|
-| ☁️ **OpenAI** | `gpt-4o` | Haute capacité, cloud | ✅ Vision + Génération |
-| 🏠 **Ollama** | `llama3.2` | Local, confidentialité totale | ❌ |
-| ⚡ **Groq** | `openai/gpt-oss-120b` | Ultra-rapide, open source | ❌ |
-
----
-
-## 🗂️ Structure du projet
-
-```
-📦 agentic-project/
-├── 📂 notebooks/
-│   └── 📜 tp1.ipynb              # Notebook principal d'exploration
-├── 📂 assets/
-│   └── 🖼️  img.png               # Image de test pour la vision IA
-├── 📜 .env.example               # Template des variables d'environnement
+📦 agentic_project1/
+├── 📜 tp1.ipynb                  # Notebook principal : LLMs + Prompt Engineering
+├── 📜 amazon_sentiment.ipynb     # Use case application : Amazon Polarity
+├── 📂 images/                    # Captures de résultats
+├── 📜 .env                       # Clés API (non versionné)
 ├── 📜 requirements.txt           # Dépendances Python
 ├── 📜 pyproject.toml             # Configuration du projet
-└── 📜 README.md                  # Documentation
+└── 📜 README.md
 ```
 
 ---
 
-## 🚀 Installation & Lancement
+## 🔧 Installation
 
 ### Prérequis
 
 - Python **3.10+**
-- [Ollama](https://ollama.ai/) installé et en cours d'exécution *(pour les modèles locaux)*
+- [Ollama](https://ollama.ai/) installé localement *(pour les modèles locaux)*
 - Clés API **OpenAI** et **Groq**
 
-### Étapes d'installation
+### Étapes
 
-**1. Cloner le repository**
 ```bash
-git clone https://github.com/Ramadiaw12/agentic_project1
-cd agentic-project
-```
+# 1. Cloner le repository
+git clone https://github.com/TON_USERNAME/agentic_project1.git
+cd agentic_project1
 
-**2. Créer un environnement virtuel**
-```bash
+# 2. Créer un environnement virtuel
 python -m venv .venv
 source .venv/bin/activate        # Linux / macOS
 .venv\Scripts\activate           # Windows
-```
 
-**3. Installer les dépendances**
-```bash
+# 3. Installer les dépendances
 pip install -r requirements.txt
-```
 
-**4. Configurer les variables d'environnement**
-```bash
-cp .env.example .env
-# Éditer .env et renseigner vos clés API
-```
-
-```env
+# 4. Configurer les variables d'environnement
+# Créer un fichier .env avec :
 OPENAI_API_KEY=sk-...
 GROQ_API_KEY=gsk_...
-```
 
-**5. Lancer le notebook**
-```bash
-jupyter notebook notebooks/tp1.ipynb
+# 5. Lancer Jupyter
+jupyter notebook
 ```
 
 ---
 
-## 📚 Exemples d'utilisation
+## 🧪 Partie 1 — Interaction avec les LLMs
 
-### 🔤 1. Visualisation de tokenisation
+### Tokenisation avec Tiktoken
 
 ```python
-from tokenizer_utils import tokens_count, visualize_tokens
+import tiktoken
 
-prompt = "Vous êtes un assistant expert dans l'analyse"
-print(f"Nombre de tokens: {tokens_count(prompt)}")
-visualize_tokens(prompt)
+encoding = tiktoken.encoding_for_model("gpt-4o")
+tokens = encoding.encode("C'est quoi un Agent AI ?")
+print(f"Nombre de tokens : {len(tokens)}")
 ```
 
-```
-Nombre de tokens: 8
-Vous| êtes| un| assistant| expert| dans| l'|analyse|
-```
-
----
-
-### 🔄 2. Benchmark cross-plateforme
+### Prompting OpenAI
 
 ```python
 from langchain_openai import ChatOpenAI
+from langchain.schema import SystemMessage, HumanMessage
+
+model = ChatOpenAI(model="gpt-4o", temperature=0)
+response = model.invoke([
+    SystemMessage("You are a helpful assistant. Output in Markdown."),
+    HumanMessage("C'est quoi un Agent AI ?")
+])
+```
+
+### Prompting Ollama (Local)
+
+```python
 from langchain_ollama import ChatOllama
+
+llm = ChatOllama(model="llama3.2")
+response = llm.invoke([
+    SystemMessage("You are a helpful assistant."),
+    HumanMessage("C'est quoi un Agent AI ?")
+])
+```
+
+### Prompting Groq
+
+```python
 from langchain_groq import ChatGroq
 
-models = {
-    "OpenAI GPT-4o":     ChatOpenAI(model="gpt-4o"),
-    "Ollama Llama 3.2":  ChatOllama(model="llama3.2"),
-    "Groq GPT-OSS-120B": ChatGroq(model="openai/gpt-oss-120b")
-}
-
-for name, model in models.items():
-    response = model.invoke("Qu'est-ce qu'un agent AI ?")
-    print(f"\n=== {name} ===\n{response.content[:200]}...")
+llm = ChatGroq(model="openai/gpt-oss-120b")
+response = llm.invoke([
+    SystemMessage("You are a helpful assistant."),
+    HumanMessage("C'est quoi un Agent AI ?")
+])
 ```
 
 ---
 
-### 🖼️ 3. Analyse d'image par vision IA
+## 🖼️ Partie 2 — Capacités Multimodales
+
+### Génération d'image (Text to Image)
 
 ```python
-from multimodal_handler import analyze_image, generate_image
-
-# Analyser une image existante
-description = analyze_image("assets/screenshot.png")
-print(f"L'IA voit : {description}")
-
-# Générer une image par IA
-generated_img = generate_image("Femme ingénieure informatique dans son bureau")
-display(generated_img)
+llm_with_tools = ChatOpenAI(model="gpt-4o").bind_tools([
+    {"type": "image_generation", "quality": "high"}
+])
+response = llm_with_tools.invoke([HumanMessage("Un chat qui code du Java")])
 ```
 
----
-
-### 📊 4. Analyse de sentiments aspectuels
+### Description d'image (Image to Text)
 
 ```python
-from sentiment_analyzer import analyze_aspect_sentiment
+import base64
 
-review = "J'ai beaucoup aimé l'écran! La souris n'est pas bonne et le clavier ma fih tchah"
-result = analyze_aspect_sentiment(review)
+def encode_image(path):
+    with open(path, "rb") as f:
+        return base64.b64encode(f.read()).decode("utf-8")
 
-print(f"Catégories : {result['category']}")
-print(f"Polarités  : {result['polarity']}")
-```
-
-```json
-{
-  "category": ["screen", "keyboard", "pad"],
-  "polarity": ["positive", "negative", "neutral"]
-}
+img_b64 = encode_image("img.png")
+response = model.invoke([HumanMessage(content=[
+    {"type": "text", "text": "Qu'est-ce que tu vois dans cette image ?"},
+    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{img_b64}"}}
+])])
 ```
 
 ---
 
-## 🏗️ Architecture & Design Patterns
+## 🛒 Partie 3 — Use Case Application : Analyse de Sentiments Amazon
+
+### Dataset : Amazon Polarity
+
+Le dataset `amazon_polarity` (HuggingFace) contient des millions d'avis clients Amazon annotés positif/négatif. Il diffère du dataset IMDB (films) par :
+
+| Caractéristique | IMDB | Amazon Polarity |
+|----------------|------|----------------|
+| Domaine | Avis de films | Avis produits Amazon |
+| Taille | 25 000 | 3 600 000 |
+| Langage | Critique cinéma, nuancé | Direct, concret |
+| Mots-clés forts | Moins fréquents | `broken`, `love it`, `waste of money`... |
+
+### Pipeline d'évaluation
 
 ```
-Pattern         Rôle dans le projet
-─────────────────────────────────────────────────────────────────
-Bridge          LangChain abstrait les différences entre les APIs
-Strategy        Tokenisation adaptative selon le modèle (tiktoken / fallback)
-Factory         Initialisation dynamique du client LLM selon la plateforme
-Prompt Eng.     System messages, few-shot prompting, structured output JSON
+Dataset Amazon
+     │
+     ├──► Examples Pool  ──► Few-Shot Examples ──► Prompt Assembly
+     │                                                    │
+     └──► Gold Examples (20) ◄──────────────────────────►│
+                                                          │
+                                               evaluate_prompt()
+                                                          │
+                                               Micro F1-Score
 ```
 
----
+### Les 3 Stratégies de Prompting
 
-## 📈 Résultats expérimentaux
-
-### 🔬 Benchmark : "Qu'est-ce qu'un agent AI ?"
-
-L'expérience clé du projet consiste à soumettre la même question fondamentale aux trois modèles et d'en comparer les réponses en termes de style, profondeur et structure.
-
----
-
-#### ☁️ GPT-4o — OpenAI
-
-![Réponse de GPT-4o sur la définition d'un agent IA](images/img1.png)
-
-*Figure 1 : Réponse détaillée de GPT-4o — définition et applications des agents intelligents*
-
-**Analyse :**
-- ✅ **Structure claire** : Organisation en 5 catégories distinctes d'applications
-- ✅ **Exemples concrets** : Siri, Alexa, Google Assistant, voitures autonomes
-- ✅ **Exhaustivité** : Couverture des domaines majeurs (assistants, recommandation, jeux vidéo)
-- ✅ **Précision technique** : Mention des techniques sous-jacentes (ML, NLP, vision par ordinateur)
-
----
-
-#### 🏠 Llama 3.2 — Ollama (Local)
-
-![Réponse de Llama 3.2 sur la classification des agents IA](images/img2.png)
-
-*Figure 2 : Réponse de Llama 3.2 — approche taxonomique et classification hiérarchique des agents*
-
-**Analyse :**
-- ✅ **Approche taxonomique** : Classification en 5 catégories (réactifs simples → autonomes)
-- ✅ **Pédagogie technique** : Explication détaillée des mécanismes internes de chaque type
-- ✅ **Profondeur conceptuelle** : Distinction agents réactifs vs agents avec mémoire interne
-- ✅ **Couverture complète** : Des agents simples aux agents autonomes complexes
-
----
-
-#### ⚡ GPT-OSS-120B — Groq
-
-![Réponse de Groq GPT-OSS-120B sur l'architecture des agents IA](images/img3.png)
-
-*Figure 3 : Réponse de Groq — vision systémique et architecturale des agents IA*
-
-**Analyse :**
-- ✅ **Approche systémique** : Décomposition en composantes fondamentales (capteurs, modèle, moteur de décision, effecteurs, boucle de rétroaction)
-- ✅ **Format didactique** : Utilisation de tableaux pour structurer l'information
-- ✅ **Exhaustivité technique** : Couverture des mécanismes internes (réseaux de neurones, RL, logique floue)
-- ✅ **Vision holistique** : Agent présenté comme un système en boucle fermée
-
----
-
-#### 📊 Synthèse comparative — Tableau typologique des agents IA (Groq)
-
-![Tableau typologique des agents IA par Groq](images/img4.png)
-
-*Figure 4 : Matrice comparative des types d'agents IA avec exemples concrets — générée par Groq*
-
-**Points saillants :**
-- ✅ **Matrice décisionnelle** : Organisation 3 colonnes (type · description · exemples)
-- ✅ **Couverture exhaustive** : 6 catégories, des agents réactifs simples aux agents sociaux collaboratifs
-- ✅ **Exemples pertinents** : AlphaGo, thermostat, assistants vocaux…
-- ✅ **Hiérarchie progressive** : Du plus simple (réactif) au plus complexe (social/collaboratif)
-
----
-
-#### 🌐 Panorama applicatif — Domaines d'utilisation des agents IA
-
-![Domaines d'application des agents IA par Groq](images/img5.png)
-
-*Figure 5 : Vue d'ensemble des secteurs d'activité exploitant des agents intelligents*
-
-| Domaine | Enjeux clés | Impact |
-|---|---|---|
-| 🏠 **Domotique** | Confort, efficacité énergétique | Automatisation du quotidien |
-| 🚗 **Transport** | Sécurité, optimisation des flux | Mobilité autonome |
-| 🎮 **Jeux vidéo** | Immersion, adaptabilité | Expérience utilisateur enrichie |
-| 💹 **Finance** | Réactivité, détection d'anomalies | Transactions optimisées |
-| 🏥 **Santé** | Diagnostic, assistance médicale | Soins personnalisés |
-| 🎧 **Service client** | Disponibilité 24/7, résolution rapide | Expérience client améliorée |
-| 🏭 **Industrie** | Productivité, maintenance prédictive | Industrie 4.0 |
-| 🔬 **Recherche** | Analyse de données, automatisation | Accélération scientifique |
-
----
-
-#### 🧠 Clarification conceptuelle — Modèle d'IA vs Agent IA
-
-![Différence entre modèle d'IA et agent IA](images/img6.png)
-
-*Figure 6 : Comparaison conceptuelle entre un modèle d'IA (algorithme) et un agent IA (système complet)*
-
-| Défi | Enjeu |
-|---|---|
-| **Sécurité & fiabilité** | Robustesse face aux situations imprévues |
-| **Éthique & biais** | Éviter la discrimination issue des données d'entraînement |
-| **Explicabilité** | Comprendre et justifier les décisions prises |
-| **Interaction homme-machine** | Communication naturelle et gestion des ambiguïtés |
-| **Gestion des ressources** | Optimisation du temps de calcul et de l'énergie |
-
----
-
-#### 💻 Environnement d'exécution — Jupyter Notebook
-
-![Interface Jupyter Notebook avec affichage des résultats](images/img7.png)
-
-*Figure 7 : Environnement de développement interactif avec visualisation des résultats d'analyse de sentiments*
-
-**Fonctionnalités de l'environnement :**
-- ✅ **Exécution cellulaire** : Exécution pas à pas du code
-- ✅ **Affichage Markdown intégré** : Visualisation directe des réponses formatées
-- ✅ **Gestion des variables** : Suivi en temps réel des objets en mémoire
-- ✅ **Outputs persistants** : Conservation des résultats d'exécution
-
----
-
-### Benchmark de latence & capacités
-
-| Critère | GPT-4o (OpenAI) | Llama 3.2 (Ollama) | GPT-OSS (Groq) |
-|---|---|---|---|
-| ⏱️ Latence | ~2s | ~3s *(dépend hardware)* | **~0.5s** |
-| 💰 Coût | Payant | **Gratuit** (local) | Payant (volume) |
-| 🔒 Confidentialité | Données cloud | **Données locales** | Données cloud |
-| 🖼️ Multimodal | **✅ Vision + Génération** | ❌ | ❌ |
-| 🔤 Tokenizer | tiktoken | Propriétaire | Propriétaire |
-
-### Synthèse qualitative des réponses
-
-| Modèle | Style de réponse | Point fort |
-|---|---|---|
-| **GPT-4o** | Listes structurées, exemples concrets | Accessibilité grand public |
-| **Llama 3.2** | Hiérarchie taxonomique rigoureuse | Profondeur technique |
-| **GPT-OSS (Groq)** | Tableaux comparatifs, vision systémique | Synthèse architecturale |
-
-### Guide de sélection du modèle
-
+**Zero-Shot** — Aucun exemple, instruction directe :
 ```
-🎯 Diffusion grand public       →  GPT-4o (OpenAI)
-📚 Formation technique          →  Llama 3.2 (Ollama)
-🏗️ Architecture & systèmes      →  GPT-OSS-120B (Groq)
-🔒 Confidentialité totale       →  Llama 3.2 (Ollama, 100% local)
-⚡ Prototypage rapide           →  Groq (latence < 0.5s)
+Classify the sentiment of Amazon product reviews as 'positive' or 'negative'.
+Answer only 'positive' or 'negative'. Do not explain your answer.
 ```
 
----
+**Few-Shot** — 8 exemples équilibrés (4 positifs + 4 négatifs) organisés aléatoirement pour éviter les biais de récence et de l'étiquette majoritaire.
 
-## 🧩 Dépendances principales
+**Chain-of-Thought (CoT)** — Instructions de raisonnement étape par étape :
+```
+1. Carefully read the review and think through the sentiment options
+2. Consider key signals: rating words (excellent, terrible, broken, love, waste...)
+3. Estimate the probability of the review being positive
+```
+
+### Évaluation sur 10 Runs
 
 ```python
-# requirements.txt
-langchain>=0.1.0
-langchain-openai>=0.1.0
-langchain-groq>=0.1.0
-langchain-ollama>=0.1.0
-tiktoken>=0.5.0
-python-dotenv>=1.0.0
-jupyter>=1.0.0
-ipython>=8.0.0
-pillow>=10.0.0
+num_eval_runs = 10
+few_shot_performance = []
+
+for _ in tqdm(range(num_eval_runs)):
+    examples = create_examples(examples_df)
+    few_shot_prompt = create_prompt(few_shot_system_message, examples, user_message_template)
+    score = evaluate_prompt(few_shot_prompt, gold_examples, user_message_template, model)
+    few_shot_performance.append(score)
+
+print(f"F1 Moyen : {np.mean(few_shot_performance):.4f}")
+print(f"Std      : {np.std(few_shot_performance):.2e}")
 ```
 
 ---
 
-## 🔐 Sécurité & bonnes pratiques
+## 📊 Modèles Utilisés
+
+| Plateforme | Modèle | Avantage | Multimodal |
+|-----------|--------|----------|-----------|
+| ☁️ **OpenAI** | `gpt-4o` | Haute capacité, cloud | ✅ Vision + Génération |
+| 🏠 **Ollama** | `llama3.2` | Local, 100% privé | ❌ |
+| ⚡ **Groq** | `openai/gpt-oss-120b` | Ultra-rapide | ❌ |
+
+---
+
+## 🔐 Bonnes Pratiques
 
 - 🔑 Clés API stockées dans `.env` *(ignoré par `.gitignore`)*
-- ✅ Validation des entrées avant envoi aux modèles
-- 🛡️ Gestion des erreurs avec `try/except` pour résilience
-- 📉 Rate limiting implicite via la gestion des tokens
+- 🛡️ Gestion des erreurs avec `try/except`
+- ✅ Validation des réponses avant parsing
+- 📉 Contrôle des tokens avec `tiktoken`
 
 ---
 
-## 🚧 Axes d'amélioration envisagés
-
-- [ ] **Cache intelligent** — Réduire coûts et latence sur les requêtes fréquentes
-- [ ] **Benchmark automatisé** — Métriques BLEU / ROUGE pour évaluation objective
-- [ ] **Interface Streamlit** — Remplacer Jupyter par une app web interactive
-- [ ] **Fine-tuning** — Adapter un modèle local à un domaine métier spécifique
-- [ ] **Multimodal étendu** — Analyse vidéo et audio
-- [ ] **RAG (Retrieval-Augmented Generation)** — Base de données vectorielle pour contexte enrichi
-- [ ] **Monitoring temps réel** — Dashboard coûts API et temps de réponse
-- [ ] **Pipeline CI/CD** — Tests automatisés des prompts et validation des sorties JSON
-
----
-
-## 📖 Références
+## 📚 Références
 
 - [LangChain Documentation](https://docs.langchain.com/)
 - [OpenAI API Reference](https://platform.openai.com/docs)
 - [Groq Documentation](https://console.groq.com/docs)
 - [Ollama Models](https://ollama.ai/library)
+- [Amazon Polarity Dataset — HuggingFace](https://huggingface.co/datasets/amazon_polarity)
 - [tiktoken — OpenAI Tokenizer](https://github.com/openai/tiktoken)
 
 ---
 
-<div align="center">
-
-**👩‍💻 Auteure : DIAWANE Ramatoulaye**  
-**📅 Mars 2026 · 🎓 Projet Benchmark & Analyse de Modèles de Langage**
-
-*Ce projet démontre une maîtrise de base des LLMs, de l'ingénierie des prompts et de l'intégration multi-plateforme, avec une approche pragmatique et orientée résultats.*
-
-</div>
+**👨‍💻 Auteur : [TON NOM]**  
+**📅 Mai 2026 · 🎓 TP1 — Prompt Engineering for Multi-Agent Systems · ENSET**
