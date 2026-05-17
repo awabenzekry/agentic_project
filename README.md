@@ -246,5 +246,5 @@ print(f"Std      : {np.std(few_shot_performance):.2e}")
 
 ---
 
-**👨‍💻 Auteur : [TON NOM]**  
-**📅 Mai 2026 · 🎓 TP1 — Prompt Engineering for Multi-Agent Systems · ENSET**
+**👨‍💻 Auteur : AWA AIMEE BENZEKRY **  
+**📅 2025/2026 · 🎓 HESTIM **
